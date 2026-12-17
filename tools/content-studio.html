@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SEO Article Draft Studio</title>
+<style>
+  :root { --bg:#0b1120; --panel:#111827; --card:#1f2937; --border:#374151; --accent:#10b981; --blue:#3b82f6; --text:#f3f4f6; --muted:#9ca3af; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:system-ui,-apple-system,Segoe UI,sans-serif; background:var(--bg); color:var(--text); padding:20px; }
+  .wrap { max-width:1200px; margin:0 auto; display:grid; grid-template-columns:360px 1fr; gap:18px; }
+  @media(max-width:900px){ .wrap{ grid-template-columns:1fr; } }
+  .panel { background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:18px; display:flex; flex-direction:column; gap:12px; }
+  h1 { font-size:1.25rem; font-weight:800; }
+  h1 span { color:var(--accent); }
+  label { font-size:0.82rem; font-weight:600; color:var(--muted); display:block; margin-bottom:4px; }
+  input, select, textarea { width:100%; background:var(--card); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:10px; font-size:0.92rem; font-family:inherit; }
+  textarea { min-height:220px; resize:vertical; line-height:1.5; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .btns { display:flex; gap:8px; flex-wrap:wrap; }
+  button { border:none; padding:10px 14px; border-radius:10px; font-weight:700; cursor:pointer; font-size:0.86rem; }
+  .b-green { background:var(--accent); color:#022c22; }
+  .b-blue { background:var(--blue); color:#fff; }
+  .b-dark { background:var(--card); color:var(--text); border:1px solid var(--border); }
+  .checks { display:flex; gap:8px; flex-wrap:wrap; font-size:0.8rem; }
+  .badge { padding:5px 10px; border-radius:999px; background:var(--card); border:1px solid var(--border); }
+  .badge.ok { border-color:var(--accent); color:var(--accent); }
+  .badge.warn { border-color:#f59e0b; color:#fbbf24; }
+  .preview { background:#0f172a; border:1px solid var(--border); border-radius:12px; padding:16px; min-height:240px; line-height:1.65; overflow-wrap:break-word; }
+  .preview h1,.preview h2,.preview h3 { margin:12px 0 6px; color:#fff; }
+  .preview p { margin-bottom:10px; }
+  .preview ul { margin:0 0 10px 20px; }
+  .prompt-box { background:#020617; border:1px dashed var(--border); border-radius:10px; padding:12px; font-family:ui-monospace,monospace; font-size:0.8rem; white-space:pre-wrap; max-height:180px; overflow:auto; color:#cbd5e1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel">
+    <h1><span>SEO Article</span> Draft Studio</h1>
+    <div><label>Topic / Page Idea</label><input id="topic" value="" placeholder="Describe the page topic or reader task" /></div>
+    <div><label>Primary Query or Topic Phrase (Optional)</label><input id="keyword" value="" placeholder="Use only when supported by research" /></div>
+    <div>
+      <label>Tone</label><select id="tone"><option>Conversational & Simple</option><option>Professional</option><option>Direct & Punchy</option></select>
+    </div>
+    <div><label>Relevant CTA URL (Optional)</label><input id="cta" value="" placeholder="https://example.com/relevant-page" /></div>
+    <div class="btns">
+      <button class="b-green" id="genPromptBtn">Generate SEO Writing Prompt</button>
+      <button class="b-blue" id="copyPromptBtn">Copy Prompt</button>
+    </div>
+    <div><label>Prompt for an AI Writing Assistant</label><div class="prompt-box" id="promptOut"></div></div>
+  </div>
+
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <h1>Draft Editor & Live Markdown Preview</h1>
+      <div class="btns">
+        <button class="b-dark" id="oneLineBtn">Format 1-Sentence/Line</button>
+        <button class="b-blue" id="copyMdBtn">Copy Markdown</button>
+        <button class="b-green" id="dlMdBtn">Download .md</button>
+      </div>
+    </div>
+    <div class="checks" id="checks"></div>
+    <textarea id="editor" placeholder="Paste an SEO article draft here to format and preview it..."># Choosing an Automation Tool
+
+The right automation tool depends on the workflow, constraints, and systems it needs to support.
+
+## Start with the Workflow
+
+Map the task from its input to its expected outcome before comparing products.
+
+- Identify repetitive steps.
+- Record security and integration requirements.
+- Test the proposed workflow with representative data.</textarea>
+    <label>Live Preview</label>
+    <div class="preview" id="preview"></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function buildPrompt() {
+  const p = `Act as an evidence-led SEO content editor.
+Create an SEO article draft from this brief.
+
+Topic / reader task: ${$("topic").value}
+Primary query or topic phrase (optional): ${$("keyword").value || "Not supplied"}
+Tone: ${$("tone").value}
+Relevant CTA URL (optional): ${$("cta").value || "None supplied"}
+
+Requirements:
+1. Address the likely reader task and search intent; state assumptions when intent is unclear.
+2. Use supplied or verified facts. Mark evidence gaps instead of inventing facts, examples, or results.
+3. Provide a useful title, concise meta description, outline, and draft.
+4. Use headings and internal-link suggestions when useful; do not invent URLs.
+5. Use the primary query naturally when relevant. Do not force it into a specific sentence or repeat it to meet a density target.
+6. Choose length based on the task. Do not pad to a word-count target or promise rankings.
+7. Include the supplied CTA only when it fits the reader's task.`
+  $("promptOut").textContent = p;
+}
+
+function renderMd(md) {
+  return md.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/^### (.*)$/gm, "<h3>$1</h3>")
+    .replace(/^## (.*)$/gm, "<h2>$1</h2>")
+    .replace(/^# (.*)$/gm, "<h1>$1</h1>")
+    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+    .replace(/^- (.*)$/gm, "<li>$1</li>")
+    .replace(/(<li>.*<\/li>)/gs, "<ul>$1</ul>")
+    .split(/\n\n+/).map(b => b.startsWith("<h") || b.startsWith("<ul") ? b : `<p>${b.replace(/\n/g,"<br>")}</p>`).join("");
+}
+
+function updateEditor() {
+  const txt = $("editor").value;
+  const words = txt.trim() ? txt.trim().split(/\s+/).length : 0;
+  const hasTitle = /^#\s+\S/m.test(txt);
+  const h2Count = (txt.match(/^##\s+\S/gm) || []).length;
+
+  $("checks").innerHTML = `
+    <span class="badge ${hasTitle ? "ok" : "warn"}">${hasTitle ? "✓" : "!"} H1 title</span>
+    <span class="badge ok">H2 sections: ${h2Count}</span>
+    <span class="badge ok">Length: ${words} words (informational)</span>`;
+  $("preview").innerHTML = renderMd(txt);
+}
+
+$("genPromptBtn").addEventListener("click", buildPrompt);
+$("copyPromptBtn").addEventListener("click", () => navigator.clipboard.writeText($("promptOut").textContent));
+$("copyMdBtn").addEventListener("click", () => navigator.clipboard.writeText($("editor").value));
+$("oneLineBtn").addEventListener("click", () => {
+  const lines = $("editor").value.split("\n").map(line => {
+    if (!line.trim() || line.trim().startsWith("#") || line.trim().startsWith("- ")) return line;
+    return line.replace(/([.!?])\s+(?=[A-Z0-9])/g, "$1\n\n");
+  });
+  $("editor").value = lines.join("\n");
+  updateEditor();
+});
+$("dlMdBtn").addEventListener("click", () => {
+  const blob = new Blob([$("editor").value], { type: "text/markdown" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "seo-article.md"; a.click();
+});
+["topic","keyword","tone","cta"].forEach(id => $(id).addEventListener("input", () => { buildPrompt(); updateEditor(); }));
+$("editor").addEventListener("input", updateEditor);
+buildPrompt(); updateEditor();
+</script>
+</body>
+</html>
